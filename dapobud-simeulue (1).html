@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dapobud Simeulue | Sistem Data Kebudayaan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --ink:#17282a; --sea-deep:#0e3b3e; --sea-mid:#1c5b5e; --sea-pale:#dceceb;
+  --gold:#b8923f; --gold-light:#e2c98a; --brick:#9c4a34; --good:#3f7a53;
+  --paper:#f6f1e4; --paper-dark:#ece2c8; --line:#ddd2ab; --white:#fffdf8;
+  --radius:3px; --serif:'Fraunces',serif; --sans:'Work Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
+  --sidebar-w:264px;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;margin:0;line-height:1.2;}
+button{font-family:var(--sans);cursor:pointer;}
+input,select,textarea{font-family:var(--sans);}
+a{color:inherit;}
+::placeholder{color:#9aa5a0;}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px;}
+
+/* ---------- LOGIN ---------- */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--sea-deep);position:relative;overflow:hidden;padding:1.5rem;}
+#login-screen svg.bgwave{position:absolute;inset:0;width:100%;height:100%;opacity:.35;}
+.login-card{position:relative;z-index:2;background:var(--white);width:100%;max-width:400px;padding:2.4rem 2.2rem;border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.4);}
+.login-mark{display:flex;align-items:center;gap:.7rem;margin-bottom:1.6rem;}
+.login-mark img,.login-mark svg{width:38px;height:38px;flex:none;object-fit:contain;}
+.login-mark div small{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;color:var(--sea-mid);}
+.login-card h2{font-size:1.3rem;margin-bottom:.3rem;}
+.login-card p.sub{color:var(--sea-mid);font-size:.88rem;margin:0 0 1.6rem;}
+.field{margin-bottom:1.1rem;}
+.field label{display:block;font-size:.78rem;font-weight:600;color:var(--sea-deep);margin-bottom:.35rem;}
+.field input,.field select,.field textarea{width:100%;padding:.65em .8em;border:1.5px solid var(--line);border-radius:var(--radius);font-size:.92rem;background:#fff;color:var(--ink);}
+.field textarea{resize:vertical;min-height:70px;}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:2.6em;}
+.pw-toggle{position:absolute;right:.4em;top:50%;transform:translateY(-50%);background:none;border:none;padding:.3em;font-size:1rem;color:var(--sea-mid);line-height:1;}
+.login-err{background:#fbeae6;color:var(--brick);border:1px solid #eecabf;padding:.6em .9em;border-radius:var(--radius);font-size:.83rem;margin-bottom:1rem;display:none;}
+.login-ok{background:#e9f4ec;color:var(--good);border:1px solid #c6e2cd;padding:.6em .9em;border-radius:var(--radius);font-size:.83rem;margin-bottom:1rem;display:none;}
+.btn{font-family:var(--sans);font-weight:600;font-size:.88rem;padding:.75em 1.4em;border-radius:var(--radius);border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:.5em;text-decoration:none;}
+.btn-gold{background:var(--gold);color:var(--sea-deep);width:100%;}
+.btn-gold:hover{background:var(--gold-light);}
+.btn-outline{border-color:var(--sea-mid);color:var(--sea-deep);background:transparent;}
+.btn-outline:hover{background:var(--sea-pale);}
+.btn-dark{background:var(--sea-deep);color:#fff;}
+.btn-dark:hover{background:var(--sea-mid);}
+.btn-danger{background:#fff;color:var(--brick);border-color:var(--brick);}
+.btn-danger:hover{background:#fbeae6;}
+.btn-sm{padding:.45em .9em;font-size:.78rem;}
+.btn-ghost{background:none;border:none;color:var(--sea-mid);font-size:.8rem;text-decoration:underline;padding:.3em;}
+.login-hint{margin-top:1.4rem;padding-top:1.1rem;border-top:1px dashed var(--line);font-size:.76rem;color:var(--sea-mid);font-family:var(--mono);line-height:1.6;}
+.login-links{display:flex;justify-content:center;margin-top:.9rem;}
+
+/* ---------- APP SHELL ---------- */
+#app-shell{display:none;min-height:100vh;}
+#app-shell.active{display:flex;}
+.sidebar{width:var(--sidebar-w);flex:none;background:var(--sea-deep);color:var(--sea-pale);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sidebar-brand{display:flex;align-items:center;gap:.65rem;padding:1.3rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.12);}
+.sidebar-brand img,.sidebar-brand svg{width:32px;height:32px;flex:none;object-fit:contain;}
+.sidebar-brand div{font-family:var(--serif);color:#fff;font-weight:600;font-size:1rem;line-height:1.2;}
+.sidebar-brand small{display:block;font-family:var(--mono);font-size:.62rem;color:var(--gold-light);letter-spacing:.04em;}
+.sidebar-nav{flex:1;padding:.9rem .7rem;}
+.nav-group{margin-bottom:.2rem;}
+.nav-item,.nav-toggle{width:100%;display:flex;align-items:center;gap:.6rem;padding:.6em .7em;border:none;background:none;color:var(--sea-pale);font-size:.87rem;font-weight:500;border-radius:var(--radius);text-align:left;}
+.nav-item:hover,.nav-toggle:hover{background:rgba(255,255,255,.08);color:#fff;}
+.nav-item.active,.nav-toggle.active{background:var(--gold);color:var(--sea-deep);font-weight:600;}
+.nav-toggle{justify-content:space-between;}
+.nav-toggle .chev{transition:transform .15s ease;font-size:.7rem;}
+.nav-toggle[aria-expanded="true"] .chev{transform:rotate(90deg);}
+.nav-sub{list-style:none;margin:0;padding:0 0 0 .6rem;max-height:0;overflow:hidden;transition:max-height .2s ease;}
+.nav-sub.open{max-height:600px;}
+.nav-sub li button{width:100%;text-align:left;background:none;border:none;color:var(--sea-pale);font-size:.8rem;padding:.48em .7em .48em 1.2rem;border-radius:var(--radius);border-left:2px solid rgba(255,255,255,.15);}
+.nav-sub li button:hover{color:#fff;border-left-color:var(--gold-light);}
+.nav-sub li button.active{color:var(--gold-light);font-weight:600;border-left-color:var(--gold);}
+.sidebar-foot{padding:.9rem 1.1rem;border-top:1px solid rgba(255,255,255,.12);}
+.user-chip{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem;}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--sea-deep);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex:none;}
+.user-chip div{font-size:.78rem;line-height:1.3;}
+.user-chip .role-badge{font-family:var(--mono);font-size:.62rem;color:var(--gold-light);text-transform:uppercase;letter-spacing:.04em;}
+
+.main-area{flex:1;min-width:0;}
+.topbar{background:var(--white);border-bottom:1px solid var(--line);padding:1rem 1.8rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;gap:1rem;flex-wrap:wrap;}
+.topbar-left{display:flex;align-items:center;gap:.9rem;}
+.hist-btns{display:flex;gap:.3rem;}
+.hist-btns button{background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);width:32px;height:32px;font-size:.95rem;color:var(--sea-deep);}
+.hist-btns button:disabled{opacity:.3;cursor:default;}
+.hist-btns button:not(:disabled):hover{background:var(--paper-dark);}
+.crumb{font-family:var(--mono);font-size:.72rem;color:var(--sea-mid);letter-spacing:.03em;text-transform:uppercase;}
+.page-title{font-size:1.35rem;margin-top:.2rem;}
+.content{padding:1.8rem;max-width:1200px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;}
+.stat-card .stat-num{font-family:var(--serif);font-size:2.1rem;color:var(--sea-deep);}
+.stat-card .stat-label{font-size:.78rem;color:var(--sea-mid);margin-top:.2rem;}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem;}
+.panel h3{font-size:1.05rem;margin-bottom:1rem;}
+.bar-row{display:grid;grid-template-columns:180px 1fr 46px;align-items:center;gap:.8rem;margin-bottom:.6rem;font-size:.82rem;}
+.bar-track{background:var(--paper-dark);border-radius:99px;height:10px;overflow:hidden;}
+.bar-fill{background:linear-gradient(90deg,var(--sea-mid),var(--gold));height:100%;border-radius:99px;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;}
+.cat-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;text-align:left;display:flex;flex-direction:column;gap:.5rem;}
+.cat-card .n{font-family:var(--mono);font-size:.68rem;color:var(--gold);letter-spacing:.06em;}
+.cat-card h4{font-size:1.05rem;}
+.cat-card .count{font-size:.8rem;color:var(--sea-mid);}
+.cat-card button{margin-top:.4rem;}
+
+.data-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.7rem;}
+table.data-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+table.data-table th{background:var(--paper-dark);text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--sea-deep);padding:.7em .9em;font-family:var(--mono);}
+table.data-table td{padding:.7em .9em;font-size:.86rem;border-top:1px solid var(--line);}
+table.data-table tr:hover td{background:var(--paper);}
+.tag-pill{font-family:var(--mono);font-size:.68rem;padding:.2em .6em;border-radius:99px;background:var(--sea-pale);color:var(--sea-deep);}
+.row-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
+.icon-btn{background:none;border:1px solid var(--line);border-radius:var(--radius);padding:.35em .6em;font-size:.76rem;color:var(--sea-deep);}
+.icon-btn:hover{background:var(--paper-dark);}
+.empty-state{padding:2.5rem;text-align:center;color:var(--sea-mid);background:var(--white);border:1px dashed var(--line);border-radius:var(--radius);}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.form-grid .full{grid-column:1/-1;}
+.form-actions{display:flex;gap:.8rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--line);flex-wrap:wrap;}
+.photo-upload{border:1.5px dashed var(--line);border-radius:var(--radius);padding:1rem;text-align:center;background:var(--paper);}
+.photo-preview{max-width:220px;max-height:160px;border-radius:var(--radius);border:1px solid var(--line);display:block;margin:0 auto .7rem;object-fit:cover;}
+.photo-upload input[type=file]{font-size:.8rem;}
+
+/* print options bar (official selector) */
+.print-opts{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--paper-dark);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;margin-bottom:1.2rem;}
+.print-opts label{font-size:.8rem;font-weight:600;color:var(--sea-deep);}
+.print-opts select{padding:.4em .7em;border:1.5px solid var(--line);border-radius:var(--radius);}
+
+/* KOP + certificate */
+.cert-card{background:var(--white);border:1px solid var(--line);padding:0 2.2rem 2.2rem;}
+.kop{display:flex;align-items:center;gap:1rem;padding:1.2rem 0 .7rem;border-bottom:4px double var(--ink);margin-bottom:1.4rem;text-align:center;}
+.kop img.kop-logo{width:64px;height:auto;flex:none;}
+.kop .kop-text{flex:1;}
+.kop .kop-text .p1{font-weight:700;font-size:1.05rem;letter-spacing:.02em;}
+.kop .kop-text .p2{font-weight:700;font-size:1.25rem;letter-spacing:.02em;}
+.kop .kop-text .p3{font-size:.76rem;margin-top:.15rem;}
+.cert-title{text-align:center;font-weight:700;text-decoration:underline;font-size:1.15rem;margin:0 0 1.3rem;text-transform:uppercase;letter-spacing:.02em;}
+.cert-entry-name{font-size:1.3rem;margin-bottom:1rem;font-family:var(--serif);font-weight:600;}
+.sec-title{font-weight:700;font-size:.94rem;margin:1.3rem 0 .5rem;}
+table.info-table{width:100%;border-collapse:collapse;margin-bottom:.3rem;}
+table.info-table td{border:1px solid var(--ink);padding:.45em .7em;font-size:.85rem;vertical-align:top;}
+table.info-table td.k{width:34%;font-weight:600;background:var(--paper);}
+.chk-row{font-size:.85rem;margin:.4rem 0 .8rem;line-height:2;}
+.chk-row span{display:inline-block;margin-right:1.1rem;white-space:nowrap;}
+.cert-photo{max-width:260px;max-height:190px;border:1px solid var(--ink);margin:.5rem 0;object-fit:cover;}
+.cert-sign{display:flex;justify-content:flex-end;margin-top:2rem;}
+.sign-block{text-align:center;font-size:.86rem;min-width:230px;}
+.sig-space{height:60px;}
+.entry-divider{border:none;border-top:2px dashed var(--line);margin:2.4rem 0;}
+.print-page-break{page-break-before:always;}
+
+.swatch-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.4rem;}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;}
+.swatch.selected{border-color:var(--ink);}
+.user-list-item{display:flex;justify-content:space-between;align-items:center;padding:.7em 0;border-bottom:1px solid var(--line);font-size:.86rem;gap:.6rem;flex-wrap:wrap;}
+.logo-current{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;}
+.logo-current img{width:56px;height:56px;object-fit:contain;border:1px solid var(--line);border-radius:var(--radius);padding:.3rem;background:#fff;}
+
+.toast{position:fixed;bottom:1.4rem;right:1.4rem;background:var(--sea-deep);color:#fff;padding:.8em 1.3em;border-radius:var(--radius);font-size:.85rem;box-shadow:0 10px 30px -10px rgba(0,0,0,.4);z-index:999;display:none;}
+
+@media(max-width:900px){
+  #app-shell.active{flex-direction:column;}
+  .sidebar{width:100%;height:auto;position:relative;}
+  .form-grid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+@media print{
+  body.print-mode > *{display:none !important;}
+  body.print-mode #print-root{display:block !important;background:#fff;padding:0;}
+  body.print-mode #print-root .cert-card{border:none;}
+  .print-page-break{page-break-before:always;}
+  @page{margin:14mm;}
+}
+#print-root{display:none;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen">
+  <svg class="bgwave" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 500 C200 440 350 560 550 500 S850 440 1050 500 1150 560 1200 500 V800 H0 Z" fill="#1c5b5e"/>
+    <path d="M0 560 C200 510 350 610 550 560 S850 510 1050 560 1150 610 1200 560 V800 H0 Z" fill="#134a4d"/>
+  </svg>
+  <div class="login-card">
+    <div class="login-mark" id="login-mark">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0e3b3e"/><path d="M4 22c4-5 8 5 12 0s8-5 12 0 8 5 12 0" stroke="#b8923f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div>DAPOBUD SIMEULUE<small>Sistem Data Pokok Kebudayaan</small></div>
+    </div>
+
+    <div id="login-view">
+      <h2>Masuk ke akun Anda</h2>
+      <p class="sub">Dinas Pariwisata dan Kebudayaan Kabupaten Simeulue</p>
+      <div class="login-err" id="login-err"></div>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-username">Nama Pengguna (Admin) / Email (Pengguna)</label>
+          <input id="login-username" type="text" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Kata Sandi</label>
+          <div class="pw-wrap">
+            <input id="login-password" type="password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" id="login-pw-toggle" aria-label="Lihat kata sandi">&#128065;</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gold">Masuk</button>
+      </form>
+      <div class="login-links"><button class="btn-ghost" id="show-forgot">Lupa kata sandi? (khusus admin)</button></div>
+      <div class="login-hint" id="login-hint"></div>
+    </div>
+
+    <div id="forgot-view" style="display:none;">
+      <h2>Pemulihan Kata Sandi Admin</h2>
+      <p class="sub">Hanya berlaku untuk akun dengan peran Admin.</p>
+      <div class="login-err" id="forgot-err"></div>
+      <div class="login-ok" id="forgot-ok"></div>
+      <div id="forgot-step1">
+        <div class="field"><label for="forgot-username">Nama Pengguna Admin</label><input id="forgot-username" type="text"></div>
+        <button class="btn btn-dark" id="forgot-next" style="width:100%;">Lanjutkan</button>
+      </div>
+      <div id="forgot-step2" style="display:none;">
+        <div class="field"><label id="forgot-question-label">Pertanyaan Keamanan</label><input id="forgot-answer" type="text"></div>
+        <div class="field"><label for="forgot-newpass">Kata Sandi Baru</label><input id="forgot-newpass" type="text"></div>
+        <button class="btn btn-gold" id="forgot-submit" style="width:100%;">Atur Ulang Kata Sandi</button>
+      </div>
+      <div class="login-links"><button class="btn-ghost" id="back-to-login">&larr; Kembali ke halaman masuk</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand" id="sidebar-brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0e3b3e"/><path d="M4 22c4-5 8 5 12 0s8-5 12 0 8 5 12 0" stroke="#b8923f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div id="brand-title">DAPOBUD<small id="brand-sub">Simeulue</small></div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav" aria-label="Navigasi utama"></nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div><div id="user-name" style="color:#fff;font-weight:600;"></div><div class="role-badge" id="user-role"></div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" id="logout-btn" style="width:100%;border-color:rgba(255,255,255,.4);color:#fff;">Keluar</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="hist-btns">
+          <button id="back-nav-btn" title="Kembali" aria-label="Kembali ke halaman sebelumnya">&#8592;</button>
+          <button id="fwd-nav-btn" title="Maju" aria-label="Maju ke halaman berikutnya">&#8594;</button>
+        </div>
+        <div>
+          <div class="crumb" id="crumb">Beranda</div>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+        </div>
+      </div>
+      <div id="topbar-actions"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div id="print-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   SCHEMA
+   ===================================================================== */
+const MODULES = {
+  opk: {
+    label:"OPK", fullLabel:"Objek Pemajuan Kebudayaan (OPK)",
+    categories:[["tradisi-lisan","Tradisi Lisan"],["manuskrip","Manuskrip"],["adat-istiadat","Adat Istiadat"],["ritus","Ritus"],["pengetahuan-tradisional","Pengetahuan Tradisional"],["teknologi-tradisional","Teknologi Tradisional"],["seni","Seni"],["bahasa","Bahasa"],["permainan-rakyat","Permainan Rakyat"],["olahraga-tradisional","Olahraga Tradisional"]],
+    titleField:"nama",
+    fields:[
+      ["nama","Nama Objek Budaya","text"],["kecamatan","Kecamatan","text"],["desa","Desa/Kampung","text"],
+      ["asalUsul","Asal-usul / Sejarah Singkat","textarea"],["deskripsi","Deskripsi / Uraian","textarea"],
+      ["fungsi","Fungsi / Makna bagi Masyarakat","textarea"],["waktu","Waktu/Musim Pelaksanaan","text"],
+      ["komunitas","Komunitas Pendukung","text"],["tokoh","Tokoh/Narasumber Utama","text"],
+      ["kontakNarasumber","Kontak Narasumber","text"],["jumlahPelaku","Jumlah Pelaku/Pewaris Aktif","number"],
+      ["regenerasi","Regenerasi","select:Aktif,Menurun,Terputus"],
+      ["statusKelestarian","Status Kelestarian","select:Lestari,Rentan,Terancam Punah,Punah"],
+      ["ancaman","Ancaman/Kendala Utama","textarea"],["upayaPelestarian","Upaya Pelestarian","textarea"],
+      ["rekomendasi","Rekomendasi Tindak Lanjut","textarea"],
+      ["statusWbtbi","Status WBTBI","select:Belum Diusulkan,Diusulkan,Ditetapkan"],
+      ["tahunPenetapan","Tahun Penetapan","text"],["fotoDokumentasi","Keterangan Foto Dokumentasi","text"],
+      ["fotoFile","Unggah Foto","photo"],
+      ["koordinatGps","Koordinat GPS","text"],["tanggalPendataan","Tanggal Pendataan","date"],
+      ["namaPendata","Nama Pendata","text"],["catatan","Catatan","textarea"]
+    ],
+    sections:[
+      {label:"A. Identitas Objek Budaya", rows:["nama","kecamatan","desa","waktu","komunitas"], categoryCheckbox:true},
+      {label:"B. Sejarah dan Deskripsi", rows:["asalUsul","deskripsi","fungsi"]},
+      {label:"C. Pelaku dan Narasumber", rows:["tokoh","kontakNarasumber","jumlahPelaku"], checkboxField:"regenerasi"},
+      {label:"D. Status Kelestarian", checkboxField:"statusKelestarian", rows:["ancaman","upayaPelestarian","rekomendasi"]},
+      {label:"E. Status Penetapan WBTBI", checkboxField:"statusWbtbi", rows:["tahunPenetapan"]},
+      {label:"F. Dokumentasi", rows:["fotoDokumentasi","koordinatGps"], photoField:"fotoFile"},
+      {label:"G. Catatan Tambahan", rows:["tanggalPendataan","namaPendata","catatan"]}
+    ]
+  },
+  odcb: {
+    label:"ODCB", fullLabel:"Objek Diduga Cagar Budaya (ODCB)",
+    categories:[["benda","Benda"],["bangunan","Bangunan"],["struktur","Struktur"],["situs","Situs"],["kawasan","Kawasan"]],
+    titleField:"namaObjek",
+    fields:[
+      ["namaObjek","Nama Objek","text"],["kecamatan","Kecamatan","text"],["desa","Desa/Kampung","text"],
+      ["alamatLokasi","Alamat/Lokasi Detail","text"],["perkiraanUsia","Perkiraan Usia/Tahun Dibangun","text"],
+      ["deskripsiFisik","Deskripsi Fisik","textarea"],["sejarahSingkat","Sejarah Singkat","textarea"],
+      ["kepemilikan","Kepemilikan/Pengelola","text"],["kontakPengelola","Kontak Pengelola","text"],
+      ["kondisiFisik","Kondisi Fisik","select:Baik,Cukup,Rusak Ringan,Rusak Berat"],
+      ["ancamanKerusakan","Ancaman/Kerusakan","textarea"],
+      ["statusPenetapan","Status Penetapan","select:Belum Diusulkan,Diusulkan,ODCB,Cagar Budaya"],
+      ["noSk","No. SK (jika ada)","text"],["rekomendasiKajian","Rekomendasi Kajian TACB","textarea"],
+      ["fotoDokumentasi","Keterangan Foto Dokumentasi","text"],["fotoFile","Unggah Foto","photo"],
+      ["koordinatGps","Koordinat GPS","text"],["tanggalPendataan","Tanggal Pendataan","date"],
+      ["namaPendata","Nama Pendata","text"],["catatan","Catatan","textarea"]
+    ],
+    sections:[
+      {label:"A. Identitas Objek", rows:["namaObjek","kecamatan","desa","alamatLokasi","perkiraanUsia"], categoryCheckbox:true},
+      {label:"B. Deskripsi dan Sejarah", rows:["deskripsiFisik","sejarahSingkat"]},
+      {label:"C. Kepemilikan", rows:["kepemilikan","kontakPengelola"]},
+      {label:"D. Kondisi Fisik", checkboxField:"kondisiFisik", rows:["ancamanKerusakan"]},
+      {label:"E. Status Penetapan", checkboxField:"statusPenetapan", rows:["noSk","rekomendasiKajian"]},
+      {label:"F. Dokumentasi", rows:["fotoDokumentasi","koordinatGps"], photoField:"fotoFile"},
+      {label:"G. Catatan Tambahan", rows:["tanggalPendataan","namaPendata","catatan"]}
+    ]
+  },
+  buku: {
+    label:"Buku", fullLabel:"Buku Kebudayaan",
+    categories:[["sejarah","Sejarah"],["budaya-adat","Budaya/Adat Istiadat"],["sastra-tradisi-lisan","Sastra/Tradisi Lisan"],["bahasa-daerah","Bahasa Daerah"],["biografi-tokoh","Biografi/Tokoh"],["pengetahuan-tradisional","Pengetahuan Tradisional"],["referensi-ilmiah","Referensi/Ilmiah"]],
+    titleField:"judulBuku",
+    fields:[
+      ["judulBuku","Judul Buku","text"],["penulis","Penulis/Pengarang","text"],["penerbit","Penerbit","text"],
+      ["tahunTerbit","Tahun Terbit","text"],["cetakan","Cetakan/Edisi","text"],["isbn","ISBN","text"],
+      ["bahasa","Bahasa","text"],["jumlahHalaman","Jumlah Halaman","number"],["ringkasanIsi","Ringkasan Isi","textarea"],
+      ["topikUtama","Topik/Tema Utama","text"],["relevansi","Relevansi dengan Budaya Simeulue","textarea"],
+      ["sumberPerolehan","Sumber Perolehan","text"],["pemilik","Pemilik/Pengelola","text"],
+      ["kontakPemilik","Kontak Pemilik/Pengelola","text"],["lokasiPenyimpanan","Lokasi Penyimpanan","text"],
+      ["kondisiFisik","Kondisi Fisik Buku","select:Baik,Rusak Ringan,Rusak Berat,Tidak Lengkap"],
+      ["kelengkapan","Kelengkapan","text"],["upayaPelestarian","Upaya Pelestarian/Preservasi","textarea"],
+      ["rekomendasiTindakLanjut","Rekomendasi Tindak Lanjut","textarea"],
+      ["salinanDigital","Salinan Digital","select:Ada,Tidak Ada"],
+      ["lokasiPenyimpananFisik","Lokasi Penyimpanan Fisik","text"],
+      ["fotoDokumentasi","Keterangan Foto Sampul & Halaman Isi","text"],["fotoFile","Unggah Foto Sampul","photo"],
+      ["tanggalPendataan","Tanggal Pendataan","date"],["namaPendata","Nama Pendata","text"],["catatan","Catatan Pendata","textarea"]
+    ],
+    sections:[
+      {label:"A. Identitas Buku", rows:["judulBuku","penulis","penerbit","tahunTerbit","cetakan","isbn","bahasa","jumlahHalaman"], categoryCheckbox:true},
+      {label:"B. Deskripsi dan Isi", rows:["ringkasanIsi","topikUtama","relevansi"]},
+      {label:"C. Kepemilikan dan Sumber", rows:["sumberPerolehan","pemilik","kontakPemilik","lokasiPenyimpanan"]},
+      {label:"D. Kondisi Fisik", checkboxField:"kondisiFisik", rows:["kelengkapan","upayaPelestarian","rekomendasiTindakLanjut"]},
+      {label:"E. Dokumentasi", rows:["fotoDokumentasi","salinanDigital","lokasiPenyimpananFisik"], photoField:"fotoFile"},
+      {label:"F. Catatan Tambahan", rows:["tanggalPendataan","namaPendata","catatan"]}
+    ]
+  },
+  sanggar: {
+    label:"Sanggar", fullLabel:"Sanggar Budaya",
+    categories:[["tari","Tari"],["musik-karawitan","Musik/Karawitan"],["teater","Teater"],["sastra-tradisi-lisan","Sastra/Tradisi Lisan"],["kriya-kerajinan","Kriya/Kerajinan"],["silat-olahraga","Silat/Olahraga Tradisional"]],
+    titleField:"namaSanggar",
+    fields:[
+      ["namaSanggar","Nama Sanggar","text"],["alamatSanggar","Alamat Sanggar","text"],["kecamatan","Kecamatan","text"],
+      ["desa","Desa/Kampung","text"],["tahunBerdiri","Tahun Berdiri","text"],
+      ["statusLegalitas","Status Legalitas","select:Berbadan Hukum,Belum Berbadan Hukum"],
+      ["namaKetua","Nama Ketua/Pendiri","text"],["kontakKetua","Kontak Ketua","text"],
+      ["jumlahAnggota","Jumlah Anggota Aktif","number"],["rentangUsia","Rentang Usia Anggota","text"],
+      ["jadwalLatihan","Jadwal Latihan Rutin","text"],["lokasiLatihan","Lokasi/Tempat Latihan","text"],
+      ["saranaPrasarana","Sarana & Prasarana","textarea"],
+      ["kegiatanPertunjukan","Kegiatan/Pertunjukan yang Pernah Dilakukan","textarea"],
+      ["prestasi","Prestasi/Penghargaan","textarea"],
+      ["statusKeaktifan","Status Keaktifan","select:Aktif,Kurang Aktif,Tidak Aktif"],
+      ["kendala","Kendala/Permasalahan","textarea"],["kebutuhanDukungan","Kebutuhan Dukungan","textarea"],
+      ["fotoDokumentasi","Keterangan Foto Dokumentasi","text"],["fotoFile","Unggah Foto","photo"],
+      ["koordinatGps","Koordinat GPS","text"],["tanggalPendataan","Tanggal Pendataan","date"],
+      ["namaPendata","Nama Pendata","text"],["catatan","Catatan","textarea"]
+    ],
+    sections:[
+      {label:"A. Identitas Sanggar", rows:["namaSanggar","alamatSanggar","kecamatan","desa","tahunBerdiri"], categoryCheckbox:true},
+      {label:"B. Kepengurusan", checkboxField:"statusLegalitas", rows:["namaKetua","kontakKetua"]},
+      {label:"C. Keanggotaan dan Kegiatan", rows:["jumlahAnggota","rentangUsia","jadwalLatihan","lokasiLatihan","saranaPrasarana","kegiatanPertunjukan","prestasi"]},
+      {label:"D. Status dan Kendala", checkboxField:"statusKeaktifan", rows:["kendala","kebutuhanDukungan"]},
+      {label:"E. Dokumentasi", rows:["fotoDokumentasi","koordinatGps"], photoField:"fotoFile"},
+      {label:"F. Catatan Tambahan", rows:["tanggalPendataan","namaPendata","catatan"]}
+    ]
+  }
+};
+const THEME_PRESETS = [
+  {name:"Laut & Emas", primary:"#0e3b3e", mid:"#1c5b5e", gold:"#b8923f"},
+  {name:"Malam Indigo", primary:"#1c1f3d", mid:"#2f3566", gold:"#c9a24b"},
+  {name:"Hutan Simeulue", primary:"#123524", mid:"#245c3e", gold:"#c1a24a"},
+  {name:"Terracotta Pesisir", primary:"#3a2a20", mid:"#6b4630", gold:"#c98a4b"},
+];
+const OFFICIAL_ROLES = {
+  kepalaDinas:"Kepala Dinas Pariwisata dan Kebudayaan",
+  kepalaBidang:"Kepala Bidang Kebudayaan"
+};
+const FONT_PAIRS = [
+  {name:"Fraunces & Work Sans (bawaan)", serif:"'Fraunces',serif", sans:"'Work Sans',sans-serif"},
+  {name:"Playfair Display & Inter", serif:"'Playfair Display',serif", sans:"'Inter',sans-serif"},
+  {name:"Merriweather & Inter", serif:"'Merriweather',serif", sans:"'Inter',sans-serif"},
+  {name:"Lora & Work Sans", serif:"'Lora',serif", sans:"'Work Sans',sans-serif"}
+];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let currentUser = null;
+let users = [];
+let theme = null;
+let officials = null;
+let moduleData = {};
+let historyStack = [];
+let forwardStack = [];
+let currentView = null;
+
+function uid(){ return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return (s==null?"":String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function nl2br(s){ return esc(s).replace(/\n/g,'<br>'); }
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.style.display='none'; }, 2600);
+}
+
+/* =====================================================================
+   STORAGE
+   ===================================================================== */
+async function loadShared(key, fallback){
+  try{ const r = await window.storage.get(key, true); return r ? JSON.parse(r.value) : fallback; }
+  catch(e){ return fallback; }
+}
+async function saveShared(key, value){
+  try{ await window.storage.set(key, JSON.stringify(value), true); }
+  catch(e){ console.error('storage error', e); showToast('Gagal menyimpan ke penyimpanan.'); }
+}
+
+async function bootstrap(){
+  users = await loadShared('dapobud-users', null);
+  if(!users){
+    users = [
+      {username:'admin', email:'', password:'admin123', role:'admin', nama:'Administrator', recoveryQuestion:'', recoveryAnswer:''},
+      {username:'staff', email:'staf@disparbud-simeulue.go.id', password:'staff123', role:'pengguna', nama:'Staf Pendataan'}
+    ];
+    await saveShared('dapobud-users', users);
+  }
+  theme = await loadShared('dapobud-theme', null);
+  if(!theme){
+    theme = {
+      title:'DAPOBUD', subtitle:'Simeulue',
+      primary:THEME_PRESETS[0].primary, mid:THEME_PRESETS[0].mid, gold:THEME_PRESETS[0].gold, logo:null,
+      loginTagline:'Dinas Pariwisata dan Kebudayaan Kabupaten Simeulue',
+      agencyLine1:'PEMERINTAH KABUPATEN SIMEULUE', agencyLine2:'DINAS PARIWISATA DAN KEBUDAYAAN',
+      address:'Jln. Baru No. Suka Karya 23891', email:'disparbud@simeuluekab.go.id', website:'pariwisata.simeuluekab.go.id',
+      footerText:'Sistem Data Pokok Kebudayaan (Dapobud) Kabupaten Simeulue.',
+      fontIndex:0
+    };
+    await saveShared('dapobud-theme', theme);
+  }
+  // migrasi data lama yang belum punya field baru
+  const themeDefaults = {loginTagline:'Dinas Pariwisata dan Kebudayaan Kabupaten Simeulue', agencyLine1:'PEMERINTAH KABUPATEN SIMEULUE', agencyLine2:'DINAS PARIWISATA DAN KEBUDAYAAN', address:'', email:'', website:'', footerText:'Sistem Data Pokok Kebudayaan (Dapobud) Kabupaten Simeulue.', fontIndex:0};
+  theme = {...themeDefaults, ...theme};
+  officials = await loadShared('dapobud-officials', null);
+  if(!officials){
+    officials = {
+      kepalaDinas:{nama:'(Isi nama Kepala Dinas)', nip:'-', pangkat:'-'},
+      kepalaBidang:{nama:'Shafwan, S.T., M.Si.', nip:'19800908 200604 1 004', pangkat:'-'}
+    };
+    await saveShared('dapobud-officials', officials);
+  }
+  applyTheme();
+  for(const key of Object.keys(MODULES)){
+    moduleData[key] = await loadShared('dapobud-data-'+key, {});
+  }
+  document.getElementById('login-hint').innerHTML =
+    'Akun contoh &mdash; Admin: <b>admin</b> / <b>admin123</b><br>Pengguna: <b>staf@disparbud-simeulue.go.id</b> / <b>staff123</b><br><span style="opacity:.7">Ganti kata sandi ini lewat Kelola Pengguna setelah masuk.</span>';
+}
+
+function applyTheme(){
+  document.documentElement.style.setProperty('--sea-deep', theme.primary);
+  document.documentElement.style.setProperty('--sea-mid', theme.mid);
+  document.documentElement.style.setProperty('--gold', theme.gold);
+  const fp = FONT_PAIRS[theme.fontIndex || 0] || FONT_PAIRS[0];
+  document.documentElement.style.setProperty('--serif', fp.serif);
+  document.documentElement.style.setProperty('--sans', fp.sans);
+  document.getElementById('brand-title').childNodes[0].textContent = theme.title + ' ';
+  document.getElementById('brand-sub').textContent = theme.subtitle;
+  const logoHtml = theme.logo
+    ? `<img src="${theme.logo}" alt="Logo instansi">`
+    : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="${theme.primary}"/><path d="M4 22c4-5 8 5 12 0s8-5 12 0 8 5 12 0" stroke="${theme.gold}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  document.getElementById('sidebar-brand').innerHTML = logoHtml + `<div id="brand-title">${esc(theme.title)}<small id="brand-sub">${esc(theme.subtitle)}</small></div>`;
+  document.getElementById('login-mark').innerHTML = logoHtml + `<div>${esc(theme.title)} ${esc(theme.subtitle).toUpperCase()}<small>${esc(theme.loginTagline)}</small></div>`;
+  const subEl = document.querySelector('#login-view p.sub');
+  if(subEl) subEl.textContent = theme.loginTagline;
+}
+
+/* =====================================================================
+   PASSWORD VISIBILITY
+   ===================================================================== */
+document.getElementById('login-pw-toggle').addEventListener('click', ()=>{
+  const inp = document.getElementById('login-password');
+  const btn = document.getElementById('login-pw-toggle');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '\u{1F648}' : '\u{1F441}\uFE0F';
+  btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Lihat kata sandi');
+});
+
+/* =====================================================================
+   FORGOT PASSWORD (admin only)
+   ===================================================================== */
+document.getElementById('show-forgot').addEventListener('click', ()=>{
+  document.getElementById('login-view').style.display='none';
+  document.getElementById('forgot-view').style.display='block';
+});
+document.getElementById('back-to-login').addEventListener('click', ()=>{
+  document.getElementById('forgot-view').style.display='none';
+  document.getElementById('login-view').style.display='block';
+  document.getElementById('forgot-step1').style.display='block';
+  document.getElementById('forgot-step2').style.display='none';
+  document.getElementById('forgot-err').style.display='none';
+  document.getElementById('forgot-ok').style.display='none';
+});
+let forgotTargetUser = null;
+document.getElementById('forgot-next').addEventListener('click', ()=>{
+  const uname = document.getElementById('forgot-username').value.trim();
+  const errBox = document.getElementById('forgot-err');
+  const u = users.find(x=>x.username.toLowerCase()===uname.toLowerCase() && x.role==='admin');
+  if(!u){ errBox.textContent='Akun admin dengan nama pengguna tersebut tidak ditemukan.'; errBox.style.display='block'; return; }
+  if(!u.recoveryQuestion){ errBox.textContent='Pertanyaan pemulihan belum diatur untuk akun ini. Hubungi admin lain, atau atur lewat menu Kelola Pengguna setelah masuk.'; errBox.style.display='block'; return; }
+  errBox.style.display='none';
+  forgotTargetUser = u;
+  document.getElementById('forgot-question-label').textContent = u.recoveryQuestion;
+  document.getElementById('forgot-step1').style.display='none';
+  document.getElementById('forgot-step2').style.display='block';
+});
+document.getElementById('forgot-submit').addEventListener('click', async ()=>{
+  const ans = document.getElementById('forgot-answer').value.trim();
+  const newpass = document.getElementById('forgot-newpass').value;
+  const errBox = document.getElementById('forgot-err');
+  const okBox = document.getElementById('forgot-ok');
+  if(!forgotTargetUser) return;
+  if(ans.toLowerCase() !== (forgotTargetUser.recoveryAnswer||'').toLowerCase()){
+    errBox.textContent = 'Jawaban tidak sesuai.'; errBox.style.display='block'; okBox.style.display='none'; return;
+  }
+  if(!newpass){ errBox.textContent='Kata sandi baru tidak boleh kosong.'; errBox.style.display='block'; return; }
+  forgotTargetUser.password = newpass;
+  await saveShared('dapobud-users', users);
+  errBox.style.display='none';
+  okBox.textContent = 'Kata sandi berhasil diatur ulang. Silakan masuk kembali.';
+  okBox.style.display='block';
+  setTimeout(()=>document.getElementById('back-to-login').click(), 1800);
+});
+
+/* =====================================================================
+   AUTH
+   ===================================================================== */
+document.getElementById('login-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const found = users.find(x=> (x.username.toLowerCase()===u.toLowerCase() || (x.email && x.email.toLowerCase()===u.toLowerCase())) && x.password===p);
+  const errBox = document.getElementById('login-err');
+  if(!found){ errBox.textContent='Nama pengguna/email atau kata sandi salah.'; errBox.style.display='block'; return; }
+  errBox.style.display='none';
+  currentUser = found;
+  enterApp();
+});
+document.getElementById('logout-btn').addEventListener('click', ()=>{
+  currentUser = null;
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-form').reset();
+  historyStack = []; forwardStack = []; currentView = null;
+});
+function enterApp(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').classList.add('active');
+  document.getElementById('user-name').textContent = currentUser.nama;
+  document.getElementById('user-role').textContent = currentUser.role === 'admin' ? 'Administrator' : 'Pengguna';
+  document.getElementById('user-avatar').textContent = currentUser.nama.slice(0,1).toUpperCase();
+  buildSidebar();
+  navigate({name:'dashboard'});
+}
+
+/* =====================================================================
+   ROUTER / HISTORY (tombol kembali & maju)
+   ===================================================================== */
+function navigate(v){
+  if(currentView) historyStack.push(currentView);
+  forwardStack = [];
+  currentView = v;
+  dispatch(v);
+  updateHistButtons();
+}
+function dispatch(v){
+  if(v.name==='dashboard') renderDashboard();
+  else if(v.name==='search') renderSearch(v.query||'');
+  else if(v.name==='list') renderEntryList(v.module, v.category);
+  else if(v.name==='form') renderEntryForm(v.module, v.category, v.entryId);
+  else if(v.name==='detail') renderEntryDetail(v.module, v.category, v.entryId);
+  else if(v.name==='catreport') renderCategoryReport(v.module, v.category);
+  else if(v.name==='admin') renderAdmin();
+}
+function updateHistButtons(){
+  document.getElementById('back-nav-btn').disabled = historyStack.length===0;
+  document.getElementById('fwd-nav-btn').disabled = forwardStack.length===0;
+}
+document.getElementById('back-nav-btn').addEventListener('click', ()=>{
+  if(!historyStack.length) return;
+  forwardStack.push(currentView);
+  currentView = historyStack.pop();
+  dispatch(currentView);
+  updateHistButtons();
+});
+document.getElementById('fwd-nav-btn').addEventListener('click', ()=>{
+  if(!forwardStack.length) return;
+  historyStack.push(currentView);
+  currentView = forwardStack.pop();
+  dispatch(currentView);
+  updateHistButtons();
+});
+
+/* =====================================================================
+   SIDEBAR
+   ===================================================================== */
+function buildSidebar(){
+  const nav = document.getElementById('sidebar-nav');
+  let html = `<div class="nav-group"><button class="nav-item" id="nav-dashboard">&#9679; Dashboard</button></div>
+  <div class="nav-group"><button class="nav-item" id="nav-search">&#128269; Semua Data</button></div>`;
+  for(const [mkey, mod] of Object.entries(MODULES)){
+    html += `<div class="nav-group">
+      <button class="nav-toggle" data-mod="${mkey}" aria-expanded="false"><span>${esc(mod.label)}</span><span class="chev">&#9656;</span></button>
+      <ul class="nav-sub" id="sub-${mkey}">${mod.categories.map(([ckey,clabel])=>`<li><button data-mod="${mkey}" data-cat="${ckey}">${esc(clabel)}</button></li>`).join('')}</ul>
+    </div>`;
+  }
+  html += `<div class="nav-group" style="margin-top:.6rem;border-top:1px solid rgba(255,255,255,.12);padding-top:.6rem;">
+    <button class="nav-item" id="nav-admin" style="${currentUser.role==='admin'?'':'display:none;'}">&#9881; Pengaturan &amp; Pengguna</button>
+  </div>`;
+  nav.innerHTML = html;
+  document.getElementById('nav-dashboard').addEventListener('click', ()=>navigate({name:'dashboard'}));
+  document.getElementById('nav-search').addEventListener('click', ()=>navigate({name:'search'}));
+  document.getElementById('nav-admin').addEventListener('click', ()=>{
+    if(currentUser.role!=='admin'){ showToast('Hanya admin yang dapat mengakses halaman ini.'); return; }
+    navigate({name:'admin'});
+  });
+  nav.querySelectorAll('.nav-toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const sub = document.getElementById('sub-'+btn.dataset.mod);
+      const open = sub.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true':'false');
+    });
+  });
+  nav.querySelectorAll('.nav-sub button').forEach(btn=>{
+    btn.addEventListener('click', ()=> navigate({name:'list', module:btn.dataset.mod, category:btn.dataset.cat}));
+  });
+}
+function markActiveNav(modKey, catKey, special){
+  document.querySelectorAll('.sidebar-nav .nav-item, .sidebar-nav .nav-toggle, .nav-sub button').forEach(b=>b.classList.remove('active'));
+  if(special==='search'){ document.getElementById('nav-search').classList.add('active'); return; }
+  if(!modKey){ document.getElementById('nav-dashboard').classList.add('active'); return; }
+  const toggle = document.querySelector(`.nav-toggle[data-mod="${modKey}"]`);
+  if(toggle){ toggle.classList.add('active'); document.getElementById('sub-'+modKey).classList.add('open'); toggle.setAttribute('aria-expanded','true'); }
+  if(catKey){ const item = document.querySelector(`.nav-sub button[data-mod="${modKey}"][data-cat="${catKey}"]`); if(item) item.classList.add('active'); }
+}
+
+/* =====================================================================
+   HEADER
+   ===================================================================== */
+function setHeader(crumb, title, actionsHtml){
+  document.getElementById('crumb').textContent = crumb;
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('topbar-actions').innerHTML = actionsHtml || '';
+}
+
+/* =====================================================================
+   DASHBOARD
+   ===================================================================== */
+function renderDashboard(){
+  markActiveNav(null);
+  setHeader('Beranda', 'Dashboard Rekapitulasi', '');
+  const totals = {}; let grand = 0;
+  for(const [mkey, mod] of Object.entries(MODULES)){
+    const catData = moduleData[mkey] || {}; let sum=0;
+    for(const [ckey] of mod.categories) sum += (catData[ckey]||[]).length;
+    totals[mkey]=sum; grand+=sum;
+  }
+  let html = `<div class="stat-grid"><div class="stat-card"><div class="stat-num">${grand}</div><div class="stat-label">Total Seluruh Data</div></div>
+    ${Object.entries(MODULES).map(([mkey,mod])=>`<div class="stat-card"><div class="stat-num">${totals[mkey]}</div><div class="stat-label">${esc(mod.fullLabel)}</div></div>`).join('')}
+  </div><div class="panel"><h3>Rekapitulasi per Kategori</h3>`;
+  for(const [mkey, mod] of Object.entries(MODULES)){
+    const catData = moduleData[mkey] || {};
+    const max = Math.max(1, ...mod.categories.map(([ckey])=>(catData[ckey]||[]).length));
+    html += `<p style="font-family:var(--mono);font-size:.72rem;color:var(--sea-mid);text-transform:uppercase;letter-spacing:.04em;margin:1.1rem 0 .5rem;">${esc(mod.label)}</p>`;
+    for(const [ckey, clabel] of mod.categories){
+      const n = (catData[ckey]||[]).length;
+      html += `<div class="bar-row"><span>${esc(clabel)}</span><span class="bar-track"><span class="bar-fill" style="width:${(n/max*100)||0}%"></span></span><span style="text-align:right;font-family:var(--mono);">${n}</span></div>`;
+    }
+  }
+  html += `</div>`;
+  document.getElementById('content').innerHTML = html;
+}
+
+/* =====================================================================
+   SEMUA DATA (pencarian global)
+   ===================================================================== */
+function renderSearch(query){
+  markActiveNav(null, null, 'search');
+  setHeader('Beranda', 'Semua Data', '');
+  let rows = [];
+  for(const [mkey, mod] of Object.entries(MODULES)){
+    for(const [ckey, clabel] of mod.categories){
+      (moduleData[mkey][ckey]||[]).forEach(en=>{
+        rows.push({mkey, ckey, mod, clabel, en});
+      });
+    }
+  }
+  const q = (query||'').toLowerCase().trim();
+  if(q){
+    rows = rows.filter(r => (r.en[r.mod.titleField]||'').toLowerCase().includes(q) || r.clabel.toLowerCase().includes(q) || r.mod.label.toLowerCase().includes(q));
+  }
+  rows.sort((a,b)=> new Date(b.en.updatedAt||b.en.createdAt||0) - new Date(a.en.updatedAt||a.en.createdAt||0));
+
+  let html = `<div class="panel">
+    <div class="field" style="margin:0;"><label for="global-search-input">Cari nama data, kategori, atau modul</label>
+    <input id="global-search-input" type="text" placeholder="Contoh: Nandong, Bahasa, Situs..." value="${esc(query)}"></div>
+  </div>
+  <div class="data-toolbar"><span style="font-size:.85rem;color:var(--sea-mid);">${rows.length} data ditemukan dari seluruh modul</span></div>`;
+  if(rows.length===0){
+    html += `<div class="empty-state">Tidak ada data yang cocok.</div>`;
+  } else {
+    html += `<table class="data-table"><thead><tr><th>Nama</th><th>Modul</th><th>Kategori</th><th>Pendata</th><th></th></tr></thead><tbody>`;
+    rows.forEach(r=>{
+      html += `<tr>
+        <td><strong>${esc(r.en[r.mod.titleField]||'(tanpa nama)')}</strong></td>
+        <td><span class="tag-pill">${esc(r.mod.label)}</span></td>
+        <td>${esc(r.clabel)}</td>
+        <td>${esc(r.en.namaPendata||'-')}</td>
+        <td><button class="icon-btn" data-go-mkey="${r.mkey}" data-go-ckey="${r.ckey}" data-go-id="${r.en.id}">Lihat</button></td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  document.getElementById('content').innerHTML = html;
+  const input = document.getElementById('global-search-input');
+  input.addEventListener('input', ()=>{
+    clearTimeout(input._t);
+    input._t = setTimeout(()=>{
+      currentView = {name:'search', query:input.value};
+      renderSearch(input.value);
+    }, 250);
+  });
+  input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+  document.querySelectorAll('[data-go-id]').forEach(btn=>{
+    btn.addEventListener('click', ()=> navigate({name:'detail', module:btn.dataset.goMkey, category:btn.dataset.goCkey, entryId:btn.dataset.goId}));
+  });
+}
+
+/* =====================================================================
+   ENTRY LIST
+   ===================================================================== */
+function renderEntryList(mkey, ckey){
+  markActiveNav(mkey, ckey);
+  const mod = MODULES[mkey];
+  const clabel = mod.categories.find(c=>c[0]===ckey)[1];
+  setHeader(mod.fullLabel, clabel, `<button class="btn btn-outline btn-sm" id="report-btn">Cetak Laporan Kategori</button> <button class="btn btn-gold btn-sm" id="add-entry-btn">+ Tambah Data</button>`);
+  document.getElementById('add-entry-btn').addEventListener('click', ()=> navigate({name:'form', module:mkey, category:ckey, entryId:null}));
+  document.getElementById('report-btn').addEventListener('click', ()=> navigate({name:'catreport', module:mkey, category:ckey}));
+
+  const entries = (moduleData[mkey][ckey] || []);
+  let html = '';
+  if(entries.length === 0){
+    html = `<div class="empty-state">Belum ada data pada kategori ini.<br><br><button class="btn btn-dark btn-sm" id="add-entry-btn2">+ Tambah Data Pertama</button></div>`;
+  } else {
+    html = `<div class="data-toolbar"><span style="font-size:.85rem;color:var(--sea-mid);">${entries.length} entri tercatat</span></div>
+    <table class="data-table"><thead><tr><th>${esc(mod.fields.find(f=>f[0]===mod.titleField)[1])}</th><th>Kecamatan/Info</th><th>Status/Kondisi</th><th>Pendata</th><th></th></tr></thead><tbody>`;
+    entries.forEach(en=>{
+      const statusField = mod.fields.find(f=>['statusWbtbi','statusPenetapan','kondisiFisik','statusKeaktifan'].includes(f[0]));
+      const infoField = mod.fields.find(f=>['kecamatan'].includes(f[0]));
+      html += `<tr>
+        <td><strong>${esc(en[mod.titleField]||'(tanpa nama)')}</strong></td>
+        <td>${esc(en[infoField?infoField[0]:'']||'-')}</td>
+        <td>${statusField ? `<span class="tag-pill">${esc(en[statusField[0]]||'-')}</span>` : '-'}</td>
+        <td>${esc(en.namaPendata||'-')}</td>
+        <td class="row-actions">
+          <button class="icon-btn" data-act="view" data-id="${en.id}">Lihat</button>
+          <button class="icon-btn" data-act="edit" data-id="${en.id}">Ubah</button>
+          <button class="icon-btn" data-act="del" data-id="${en.id}">Hapus</button>
+        </td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  document.getElementById('content').innerHTML = html;
+  const add2 = document.getElementById('add-entry-btn2');
+  if(add2) add2.addEventListener('click', ()=> navigate({name:'form', module:mkey, category:ckey, entryId:null}));
+  document.querySelectorAll('[data-act]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.id;
+      if(btn.dataset.act==='view') navigate({name:'detail', module:mkey, category:ckey, entryId:id});
+      if(btn.dataset.act==='edit') navigate({name:'form', module:mkey, category:ckey, entryId:id});
+      if(btn.dataset.act==='del') deleteEntry(mkey, ckey, id);
+    });
+  });
+}
+
+/* =====================================================================
+   PHOTO HELPERS
+   ===================================================================== */
+function compressImage(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const maxW = 900;
+        const scale = Math.min(1, maxW/img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width*scale; canvas.height = img.height*scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.62));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* =====================================================================
+   ENTRY FORM
+   ===================================================================== */
+function renderEntryForm(mkey, ckey, entryId){
+  markActiveNav(mkey, ckey);
+  const mod = MODULES[mkey];
+  const clabel = mod.categories.find(c=>c[0]===ckey)[1];
+  const existing = entryId ? (moduleData[mkey][ckey]||[]).find(e=>e.id===entryId) : null;
+  if(entryId && existing && currentUser.role!=='admin' && existing.createdBy!==currentUser.username){
+    showToast('Anda hanya dapat mengubah data yang Anda input sendiri.');
+    navigate({name:'list', module:mkey, category:ckey}); return;
+  }
+  setHeader(mod.fullLabel + ' / ' + clabel, existing ? 'Ubah Data' : 'Tambah Data', '');
+
+  let html = `<form id="entry-form" class="panel"><div class="form-grid">`;
+  mod.fields.forEach(([key,label,type])=>{
+    const val = existing ? (existing[key]||'') : '';
+    if(type==='photo'){
+      html += `<div class="field full"><label>${esc(label)}</label>
+        <div class="photo-upload">
+          ${val ? `<img src="${val}" class="photo-preview" id="preview-${key}">` : `<img src="" class="photo-preview" id="preview-${key}" style="display:none;">`}
+          <input type="file" accept="image/*" id="f-${key}" data-photo-field="${key}">
+          <input type="hidden" name="${key}" id="hidden-${key}" value="${val ? esc(val) : ''}">
+          <div style="margin-top:.5rem;"><button type="button" class="btn-ghost" data-clear-photo="${key}">Hapus foto</button></div>
+        </div>
+      </div>`;
+      return;
+    }
+    const isLong = type==='textarea';
+    html += `<div class="field ${isLong?'full':''}"><label for="f-${key}">${esc(label)}</label>`;
+    if(type==='textarea'){
+      html += `<textarea id="f-${key}" name="${key}">${esc(val)}</textarea>`;
+    } else if(type && type.startsWith('select:')){
+      const opts = type.slice(7).split(',');
+      html += `<select id="f-${key}" name="${key}"><option value="">- pilih -</option>${opts.map(o=>`<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    } else if(type==='number'){
+      html += `<input id="f-${key}" name="${key}" type="number" value="${esc(val)}">`;
+    } else if(type==='date'){
+      html += `<input id="f-${key}" name="${key}" type="date" value="${esc(val)}">`;
+    } else {
+      html += `<input id="f-${key}" name="${key}" type="text" value="${esc(val)}">`;
+    }
+    html += `</div>`;
+  });
+  html += `</div><div class="form-actions"><button type="submit" class="btn btn-gold">Simpan Data</button><button type="button" class="btn btn-outline" id="cancel-form">Batal</button></div></form>`;
+  document.getElementById('content').innerHTML = html;
+
+  document.querySelectorAll('[data-photo-field]').forEach(inp=>{
+    inp.addEventListener('change', async ()=>{
+      const file = inp.files[0]; if(!file) return;
+      showToast('Memproses foto...');
+      try{
+        const dataUrl = await compressImage(file);
+        document.getElementById('hidden-'+inp.dataset.photoField).value = dataUrl;
+        const prev = document.getElementById('preview-'+inp.dataset.photoField);
+        prev.src = dataUrl; prev.style.display = 'block';
+      }catch(e){ showToast('Gagal memproses foto.'); }
+    });
+  });
+  document.querySelectorAll('[data-clear-photo]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.dataset.clearPhoto;
+      document.getElementById('hidden-'+key).value='';
+      const prev = document.getElementById('preview-'+key);
+      prev.src=''; prev.style.display='none';
+    });
+  });
+  document.getElementById('cancel-form').addEventListener('click', ()=> navigate({name:'list', module:mkey, category:ckey}));
+  document.getElementById('entry-form').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const obj = existing ? {...existing} : {id: uid(), createdBy: currentUser.username, createdAt: new Date().toISOString()};
+    mod.fields.forEach(([key])=>{ obj[key] = (fd.get(key)||'').toString(); });
+    obj.updatedBy = currentUser.username; obj.updatedAt = new Date().toISOString();
+    if(!moduleData[mkey][ckey]) moduleData[mkey][ckey] = [];
+    const arr = moduleData[mkey][ckey];
+    const idx = arr.findIndex(x=>x.id===obj.id);
+    if(idx>=0) arr[idx] = obj; else arr.push(obj);
+    await saveShared('dapobud-data-'+mkey, moduleData[mkey]);
+    showToast('Data tersimpan.');
+    navigate({name:'detail', module:mkey, category:ckey, entryId:obj.id});
+  });
+}
+
+async function deleteEntry(mkey, ckey, id){
+  const arr = moduleData[mkey][ckey] || [];
+  const target = arr.find(x=>x.id===id);
+  if(target && currentUser.role!=='admin' && target.createdBy!==currentUser.username){
+    showToast('Anda hanya dapat menghapus data yang Anda input sendiri.'); return;
+  }
+  if(!confirm('Hapus data ini? Tindakan tidak dapat dibatalkan.')) return;
+  moduleData[mkey][ckey] = arr.filter(x=>x.id!==id);
+  await saveShared('dapobud-data-'+mkey, moduleData[mkey]);
+  showToast('Data dihapus.');
+  navigate({name:'list', module:mkey, category:ckey});
+}
+
+/* =====================================================================
+   KOP / CERTIFICATE RENDERING
+   ===================================================================== */
+function defaultLogoDataUrl(){
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+    + '<circle cx="20" cy="20" r="19" fill="'+theme.primary+'"/>'
+    + '<path d="M4 22c4-5 8 5 12 0s8-5 12 0 8 5 12 0" stroke="'+theme.gold+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+function kopMarkup(){
+  const src = theme.logo ? theme.logo : defaultLogoDataUrl();
+  const logo = '<img class="kop-logo" src="'+src+'" alt="Logo instansi">';
+  const logoSpacer = '<img class="kop-logo" style="visibility:hidden;" src="'+src+'" alt="">';
+  return `<div class="kop">
+    ${logo}
+    <div class="kop-text">
+      <div class="p1">${esc(theme.agencyLine1)}</div>
+      <div class="p2">${esc(theme.agencyLine2)}</div>
+      <div class="p3">${esc(theme.address)}${theme.email ? ' &middot; Email: '+esc(theme.email) : ''}${theme.website ? ' &middot; Website: '+esc(theme.website) : ''}</div>
+    </div>
+    ${logoSpacer}
+  </div>`;
+}
+function checkboxRow(options, selected){
+  return `<div class="chk-row">${options.map(o=>`<span>${o===selected ? '&#9745;' : '&#9744;'} ${esc(o)}</span>`).join('')}</div>`;
+}
+function fieldRow(mod, key, entry){
+  const f = mod.fields.find(x=>x[0]===key);
+  if(!f) return '';
+  const [k,label] = f;
+  return `<tr><td class="k">${esc(label)}</td><td>${nl2br(entry[k])||'&mdash;'}</td></tr>`;
+}
+function renderSectionHtml(mod, section, entry, catLabel){
+  let out = `<div class="sec-title">${esc(section.label)}</div>`;
+  if(section.categoryCheckbox){
+    out += checkboxRow(mod.categories.map(c=>c[1]), catLabel);
+  }
+  if(section.checkboxField){
+    const f = mod.fields.find(x=>x[0]===section.checkboxField);
+    const opts = f[2].startsWith('select:') ? f[2].slice(7).split(',') : [];
+    out += `<div style="font-size:.8rem;font-weight:600;margin-bottom:.2rem;">${esc(f[1])}:</div>`;
+    out += checkboxRow(opts, entry[section.checkboxField]);
+  }
+  const rows = (section.rows||[]).filter(k=>k!==section.checkboxField);
+  if(rows.length){
+    out += `<table class="info-table">${rows.map(k=>fieldRow(mod,k,entry)).join('')}</table>`;
+  }
+  if(section.photoField && entry[section.photoField]){
+    out += `<img class="cert-photo" src="${entry[section.photoField]}" alt="Foto dokumentasi">`;
+  }
+  return out;
+}
+function signatureBlock(officialKey){
+  const o = officials[officialKey];
+  return `<div class="cert-sign"><div class="sign-block">
+    Sinabang, ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}<br>
+    ${esc(OFFICIAL_ROLES[officialKey])}<br>
+    <div class="sig-space"></div>
+    <strong style="text-decoration:underline;">${esc(o.nama)}</strong><br>
+    NIP. ${esc(o.nip)}<br>
+    Pangkat/Golongan: ${esc(o.pangkat)}
+  </div></div>`;
+}
+function entryCertificateBody(mod, ckey, clabel, entry){
+  return `<div class="cert-entry-name">${esc(entry[mod.titleField]||'(tanpa nama)')}</div>
+    ${mod.sections.map(s=>renderSectionHtml(mod, s, entry, clabel)).join('')}`;
+}
+
+function renderEntryDetail(mkey, ckey, entryId){
+  markActiveNav(mkey, ckey);
+  const mod = MODULES[mkey];
+  const clabel = mod.categories.find(c=>c[0]===ckey)[1];
+  const en = (moduleData[mkey][ckey]||[]).find(e=>e.id===entryId);
+  if(!en){ navigate({name:'list', module:mkey, category:ckey}); return; }
+  setHeader(mod.fullLabel + ' / ' + clabel, en[mod.titleField] || '(tanpa nama)',
+    `<button class="btn btn-outline btn-sm" id="edit-btn">Ubah</button>`);
+  document.getElementById('edit-btn').addEventListener('click', ()=> navigate({name:'form', module:mkey, category:ckey, entryId}));
+
+  let html = `<div class="print-opts">
+    <label for="official-select">Pejabat Penanda Tangan</label>
+    <select id="official-select"><option value="kepalaDinas">${esc(OFFICIAL_ROLES.kepalaDinas)}</option><option value="kepalaBidang">${esc(OFFICIAL_ROLES.kepalaBidang)}</option></select>
+    <button class="btn btn-outline btn-sm" id="print-btn">Cetak (Print)</button>
+    <button class="btn btn-gold btn-sm" id="savepdf-btn">Simpan sebagai PDF</button>
+  </div>
+  <div class="cert-card" id="cert-preview">${kopMarkup()}<div class="cert-title">Data ${esc(mod.fullLabel)}</div>${entryCertificateBody(mod, ckey, clabel, en)}${signatureBlock('kepalaDinas')}</div>`;
+  document.getElementById('content').innerHTML = html;
+
+  const sel = document.getElementById('official-select');
+  function refreshSign(){
+    const box = document.getElementById('cert-preview');
+    const parts = box.querySelectorAll('.cert-sign');
+    parts.forEach(p=>p.remove());
+    box.insertAdjacentHTML('beforeend', signatureBlock(sel.value));
+  }
+  sel.addEventListener('change', refreshSign);
+
+  document.getElementById('print-btn').addEventListener('click', ()=>{
+    document.getElementById('print-root').innerHTML = document.getElementById('cert-preview').outerHTML;
+    document.body.classList.add('print-mode');
+    window.print();
+  });
+  document.getElementById('savepdf-btn').addEventListener('click', ()=>{
+    const el = document.getElementById('cert-preview');
+    showToast('Menyiapkan PDF...');
+    html2pdf().set({margin:10, filename:(en[mod.titleField]||'data')+'.pdf', html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el).save();
+  });
+}
+window.addEventListener('afterprint', ()=> document.body.classList.remove('print-mode'));
+
+/* =====================================================================
+   CATEGORY REPORT (semua data dalam satu kategori)
+   ===================================================================== */
+function renderCategoryReport(mkey, ckey){
+  markActiveNav(mkey, ckey);
+  const mod = MODULES[mkey];
+  const clabel = mod.categories.find(c=>c[0]===ckey)[1];
+  const entries = moduleData[mkey][ckey] || [];
+  setHeader(mod.fullLabel, 'Laporan Kategori: ' + clabel, `<button class="btn btn-outline btn-sm" id="back-list-btn">&larr; Kembali ke Daftar</button>`);
+  document.getElementById('back-list-btn').addEventListener('click', ()=> navigate({name:'list', module:mkey, category:ckey}));
+
+  if(entries.length === 0){
+    document.getElementById('content').innerHTML = `<div class="empty-state">Belum ada data untuk dicetak pada kategori ini.</div>`;
+    return;
+  }
+  let html = `<div class="print-opts">
+    <label for="official-select-r">Pejabat Penanda Tangan</label>
+    <select id="official-select-r"><option value="kepalaDinas">${esc(OFFICIAL_ROLES.kepalaDinas)}</option><option value="kepalaBidang">${esc(OFFICIAL_ROLES.kepalaBidang)}</option></select>
+    <button class="btn btn-outline btn-sm" id="print-btn-r">Cetak (Print)</button>
+    <button class="btn btn-gold btn-sm" id="savepdf-btn-r">Simpan sebagai PDF</button>
+  </div>
+  <div class="cert-card" id="report-preview">
+    ${kopMarkup()}
+    <div class="cert-title">Data ${esc(clabel)} &mdash; ${esc(mod.fullLabel)} Kabupaten Simeulue</div>
+    ${entries.map((en,i)=> (i>0?'<hr class="entry-divider">':'') + entryCertificateBody(mod, ckey, clabel, en)).join('')}
+    ${signatureBlock('kepalaDinas')}
+  </div>`;
+  document.getElementById('content').innerHTML = html;
+
+  const sel = document.getElementById('official-select-r');
+  function refreshSign(){
+    const box = document.getElementById('report-preview');
+    box.querySelectorAll('.cert-sign').forEach(p=>p.remove());
+    box.insertAdjacentHTML('beforeend', signatureBlock(sel.value));
+  }
+  sel.addEventListener('change', refreshSign);
+  document.getElementById('print-btn-r').addEventListener('click', ()=>{
+    document.getElementById('print-root').innerHTML = document.getElementById('report-preview').outerHTML;
+    document.body.classList.add('print-mode');
+    window.print();
+  });
+  document.getElementById('savepdf-btn-r').addEventListener('click', ()=>{
+    const el = document.getElementById('report-preview');
+    showToast('Menyiapkan PDF...');
+    html2pdf().set({margin:10, filename:('Data-'+clabel).replace(/\s+/g,'_')+'.pdf', html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}, pagebreak:{mode:['css','legacy']}}).from(el).save();
+  });
+}
+
+/* =====================================================================
+   ADMIN — tampilan, logo, pengguna, pejabat
+   ===================================================================== */
+function renderAdmin(){
+  if(currentUser.role!=='admin'){ showToast('Hanya admin yang dapat mengakses halaman ini.'); navigate({name:'dashboard'}); return; }
+  markActiveNav(null);
+  setHeader('Administrasi', 'Pengaturan Tampilan & Pengguna', '');
+  let html = `
+  <div class="panel">
+    <h3>Logo Instansi</h3>
+    <div class="logo-current">
+      <img src="${theme.logo || ''}" id="logo-preview" style="${theme.logo?'':'display:none;'}">
+      <div>
+        <input type="file" accept="image/*" id="logo-file">
+        <div style="margin-top:.4rem;"><button class="btn-ghost" id="clear-logo">Kembalikan ke logo bawaan</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Pengaturan Tampilan</h3>
+    <div class="form-grid">
+      <div class="field"><label>Nama Situs (judul singkat)</label><input id="th-title" type="text" value="${esc(theme.title)}"></div>
+      <div class="field"><label>Sub-judul</label><input id="th-subtitle" type="text" value="${esc(theme.subtitle)}"></div>
+      <div class="field full"><label>Tagline Halaman Masuk (login)</label><input id="th-tagline" type="text" value="${esc(theme.loginTagline)}"></div>
+      <div class="field full"><label>Palet Warna</label>
+        <div class="swatch-row">${THEME_PRESETS.map(p=>`<button type="button" class="swatch" data-preset='${JSON.stringify(p)}' style="background:${p.primary};" title="${esc(p.name)}"></button>`).join('')}</div>
+      </div>
+      <div class="field full"><label for="th-font">Gaya Huruf (Font)</label>
+        <select id="th-font">${FONT_PAIRS.map((f,i)=>`<option value="${i}" ${i===(theme.fontIndex||0)?'selected':''}>${esc(f.name)}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn btn-gold" id="save-theme">Simpan Tampilan</button></div>
+  </div>
+  <div class="panel">
+    <h3>Informasi Instansi (untuk Kop Surat &amp; Cetak)</h3>
+    <div class="form-grid">
+      <div class="field full"><label>Baris 1 Kop (nama pemerintah)</label><input id="th-agency1" type="text" value="${esc(theme.agencyLine1)}"></div>
+      <div class="field full"><label>Baris 2 Kop (nama dinas)</label><input id="th-agency2" type="text" value="${esc(theme.agencyLine2)}"></div>
+      <div class="field"><label>Alamat</label><input id="th-address" type="text" value="${esc(theme.address)}"></div>
+      <div class="field"><label>Email</label><input id="th-email" type="text" value="${esc(theme.email)}"></div>
+      <div class="field full"><label>Website</label><input id="th-website" type="text" value="${esc(theme.website)}"></div>
+      <div class="field full"><label>Teks Footer</label><input id="th-footer" type="text" value="${esc(theme.footerText)}"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-gold" id="save-agency">Simpan Informasi Instansi</button></div>
+  </div>
+  <div class="panel">
+    <h3>Cadangan Data</h3>
+    <p style="font-size:.85rem;color:var(--sea-mid);">Karena data tersimpan di penyimpanan artefak Claude, unduh cadangan secara berkala agar data tidak hilang. File cadangan berisi seluruh data OPK, ODCB, Buku, Sanggar, pengguna, dan pengaturan tampilan.</p>
+    <div class="form-actions">
+      <button class="btn btn-dark" id="export-btn">Unduh Cadangan (JSON)</button>
+      <label class="btn btn-outline" style="cursor:pointer;">Pulihkan dari Cadangan<input type="file" id="import-file" accept="application/json" style="display:none;"></label>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Pejabat Penanda Tangan</h3>
+    <div class="form-grid">
+      <div class="field"><label>Nama &ndash; Kepala Dinas</label><input id="od-nama" type="text" value="${esc(officials.kepalaDinas.nama)}"></div>
+      <div class="field"><label>NIP &ndash; Kepala Dinas</label><input id="od-nip" type="text" value="${esc(officials.kepalaDinas.nip)}"></div>
+      <div class="field"><label>Pangkat/Golongan &ndash; Kepala Dinas</label><input id="od-pangkat" type="text" value="${esc(officials.kepalaDinas.pangkat)}"></div>
+      <div class="field"></div>
+      <div class="field"><label>Nama &ndash; Kepala Bidang Kebudayaan</label><input id="ob-nama" type="text" value="${esc(officials.kepalaBidang.nama)}"></div>
+      <div class="field"><label>NIP &ndash; Kepala Bidang Kebudayaan</label><input id="ob-nip" type="text" value="${esc(officials.kepalaBidang.nip)}"></div>
+      <div class="field"><label>Pangkat/Golongan &ndash; Kepala Bidang Kebudayaan</label><input id="ob-pangkat" type="text" value="${esc(officials.kepalaBidang.pangkat)}"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-gold" id="save-officials">Simpan Data Pejabat</button></div>
+  </div>
+  <div class="panel">
+    <h3>Pemulihan Kata Sandi Admin (akun Anda)</h3>
+    <div class="form-grid">
+      <div class="field"><label>Pertanyaan Keamanan</label><input id="rec-question" type="text" value="${esc(currentUser.recoveryQuestion||'')}" placeholder="Contoh: Nama hewan peliharaan pertama?"></div>
+      <div class="field"><label>Jawaban</label><input id="rec-answer" type="text" value="${esc(currentUser.recoveryAnswer||'')}"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-dark" id="save-recovery">Simpan Pertanyaan Pemulihan</button></div>
+  </div>
+  <div class="panel">
+    <h3>Kelola Pengguna</h3>
+    <div id="user-list"></div>
+    <div class="form-grid" style="margin-top:1.2rem;">
+      <div class="field"><label>Nama Lengkap</label><input id="nu-nama" type="text"></div>
+      <div class="field"><label>Peran</label><select id="nu-role"><option value="pengguna">Pengguna (input data, login dengan email)</option><option value="admin">Admin (kelola tampilan &amp; pengguna)</option></select></div>
+      <div class="field" id="nu-username-wrap"><label>Nama Pengguna (untuk Admin)</label><input id="nu-username" type="text"></div>
+      <div class="field" id="nu-email-wrap"><label>Email (untuk Pengguna)</label><input id="nu-email" type="email"></div>
+      <div class="field"><label>Kata Sandi</label><input id="nu-password" type="text"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-dark" id="add-user">+ Tambah Pengguna</button></div>
+    <p style="font-size:.78rem;color:var(--sea-mid);margin-top:1rem;">Catatan: aplikasi ini berjalan sepenuhnya di peramban (tanpa server terpisah), jadi sistem akun ini cocok untuk penggunaan tim internal &mdash; bukan pengamanan tingkat produksi untuk sistem publik.</p>
+  </div>`;
+  document.getElementById('content').innerHTML = html;
+  renderUserList();
+
+  document.getElementById('logo-file').addEventListener('change', async e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const dataUrl = await compressImage(file);
+    document.getElementById('logo-preview').src = dataUrl;
+    document.getElementById('logo-preview').style.display='block';
+    theme.logo = dataUrl;
+    await saveShared('dapobud-theme', theme);
+    applyTheme();
+    showToast('Logo diperbarui.');
+  });
+  document.getElementById('clear-logo').addEventListener('click', async ()=>{
+    theme.logo = null;
+    await saveShared('dapobud-theme', theme);
+    applyTheme();
+    document.getElementById('logo-preview').style.display='none';
+    showToast('Logo dikembalikan ke bawaan.');
+  });
+
+  document.querySelectorAll('.swatch').forEach(sw=>{
+    if(JSON.parse(sw.dataset.preset).primary === theme.primary) sw.classList.add('selected');
+    sw.addEventListener('click', ()=>{ document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('selected')); sw.classList.add('selected'); });
+  });
+  document.getElementById('save-theme').addEventListener('click', async ()=>{
+    const selected = document.querySelector('.swatch.selected');
+    const preset = selected ? JSON.parse(selected.dataset.preset) : THEME_PRESETS[0];
+    theme = {...theme,
+      title:document.getElementById('th-title').value.trim()||'DAPOBUD',
+      subtitle:document.getElementById('th-subtitle').value.trim()||'',
+      loginTagline:document.getElementById('th-tagline').value.trim(),
+      fontIndex: parseInt(document.getElementById('th-font').value,10)||0,
+      primary:preset.primary, mid:preset.mid, gold:preset.gold};
+    await saveShared('dapobud-theme', theme);
+    applyTheme();
+    showToast('Tampilan disimpan.');
+  });
+  document.getElementById('save-agency').addEventListener('click', async ()=>{
+    theme = {...theme,
+      agencyLine1:document.getElementById('th-agency1').value.trim(),
+      agencyLine2:document.getElementById('th-agency2').value.trim(),
+      address:document.getElementById('th-address').value.trim(),
+      email:document.getElementById('th-email').value.trim(),
+      website:document.getElementById('th-website').value.trim(),
+      footerText:document.getElementById('th-footer').value.trim()};
+    await saveShared('dapobud-theme', theme);
+    applyTheme();
+    showToast('Informasi instansi disimpan.');
+  });
+  document.getElementById('export-btn').addEventListener('click', ()=>{
+    const backup = {exportedAt:new Date().toISOString(), users, theme, officials, moduleData};
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'dapobud-cadangan-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Cadangan diunduh.');
+  });
+  document.getElementById('import-file').addEventListener('change', async e=>{
+    const file = e.target.files[0]; if(!file) return;
+    if(!confirm('Memulihkan cadangan akan menimpa seluruh data saat ini. Lanjutkan?')) { e.target.value=''; return; }
+    try{
+      const text = await file.text();
+      const backup = JSON.parse(text);
+      if(backup.users) { users = backup.users; await saveShared('dapobud-users', users); }
+      if(backup.theme) { theme = backup.theme; await saveShared('dapobud-theme', theme); }
+      if(backup.officials) { officials = backup.officials; await saveShared('dapobud-officials', officials); }
+      if(backup.moduleData){
+        for(const key of Object.keys(MODULES)){
+          if(backup.moduleData[key]){ moduleData[key] = backup.moduleData[key]; await saveShared('dapobud-data-'+key, moduleData[key]); }
+        }
+      }
+      applyTheme();
+      showToast('Cadangan berhasil dipulihkan.');
+      navigate({name:'admin'});
+    }catch(err){ showToast('Gagal membaca file cadangan.'); }
+  });
+  document.getElementById('save-officials').addEventListener('click', async ()=>{
+    officials = {
+      kepalaDinas:{nama:document.getElementById('od-nama').value.trim(), nip:document.getElementById('od-nip').value.trim(), pangkat:document.getElementById('od-pangkat').value.trim()},
+      kepalaBidang:{nama:document.getElementById('ob-nama').value.trim(), nip:document.getElementById('ob-nip').value.trim(), pangkat:document.getElementById('ob-pangkat').value.trim()}
+    };
+    await saveShared('dapobud-officials', officials);
+    showToast('Data pejabat disimpan.');
+  });
+  document.getElementById('save-recovery').addEventListener('click', async ()=>{
+    currentUser.recoveryQuestion = document.getElementById('rec-question').value.trim();
+    currentUser.recoveryAnswer = document.getElementById('rec-answer').value.trim();
+    await saveShared('dapobud-users', users);
+    showToast('Pertanyaan pemulihan disimpan.');
+  });
+
+  const roleSel = document.getElementById('nu-role');
+  function toggleIdFields(){
+    const isAdmin = roleSel.value==='admin';
+    document.getElementById('nu-username-wrap').style.display = isAdmin ? 'block':'none';
+    document.getElementById('nu-email-wrap').style.display = isAdmin ? 'none':'block';
+  }
+  roleSel.addEventListener('change', toggleIdFields); toggleIdFields();
+
+  document.getElementById('add-user').addEventListener('click', async ()=>{
+    const nama = document.getElementById('nu-nama').value.trim();
+    const role = document.getElementById('nu-role').value;
+    const password = document.getElementById('nu-password').value;
+    const username = document.getElementById('nu-username').value.trim();
+    const email = document.getElementById('nu-email').value.trim();
+    if(!nama || !password){ showToast('Lengkapi nama dan kata sandi.'); return; }
+    if(role==='admin' && !username){ showToast('Isi nama pengguna untuk akun admin.'); return; }
+    if(role==='pengguna' && !email){ showToast('Isi email untuk akun pengguna.'); return; }
+    const idCheck = role==='admin' ? username : email;
+    if(users.some(u=>(u.username&&u.username.toLowerCase()===idCheck.toLowerCase()) || (u.email&&u.email.toLowerCase()===idCheck.toLowerCase()))){
+      showToast('Nama pengguna/email sudah dipakai.'); return;
+    }
+    users.push({username: role==='admin'?username:('u'+uid()), email: role==='pengguna'?email:'', password, role, nama});
+    await saveShared('dapobud-users', users);
+    showToast('Pengguna ditambahkan.');
+    navigate({name:'admin'});
+  });
+}
+function renderUserList(){
+  const box = document.getElementById('user-list');
+  box.innerHTML = users.map(u=>`
+    <div class="user-list-item">
+      <span><strong>${esc(u.nama)}</strong> &middot; ${esc(u.role==='admin'?u.username:u.email)} &middot; <span class="tag-pill">${u.role==='admin'?'Admin':'Pengguna'}</span></span>
+      ${u.username!==currentUser.username ? `<button class="icon-btn" data-del-user="${esc(u.username)}">Hapus</button>` : '<span style="font-size:.72rem;color:var(--sea-mid);">(Anda)</span>'}
+    </div>`).join('');
+  box.querySelectorAll('[data-del-user]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      if(!confirm('Hapus pengguna ini?')) return;
+      users = users.filter(u=>u.username!==btn.dataset.delUser);
+      await saveShared('dapobud-users', users);
+      renderUserList();
+      showToast('Pengguna dihapus.');
+    });
+  });
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+bootstrap();
+</script>
+</body>
+</html>
